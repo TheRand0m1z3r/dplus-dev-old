@@ -579,14 +579,11 @@ class ModelWithLayers(Model):
         '''Layer_num indexing is like python i.e. first layer index is 0. Layer_num can be either an integer, a list of
         indices, or a range.'''
         if type(layer_num) == int:
-            print('int')
             del self.layer_params[layer_num]
         elif type(layer_num) == range:
-            print('range')
             for ind in layer_num:
                 del self.layer_params[layer_num[0]]
         else:
-            print('list')
             new_list = np.sort(layer_num)
             j=0
             for ind in new_list:
@@ -1285,6 +1282,8 @@ class ManualSymmetry(ModelWithChildren, ModelWithLayers):
                 try:
                     dol = csv.reader(file, delimiter='\t', quoting=csv.QUOTE_NONNUMERIC)
                     for row in dol:
+                        if type(row[0]) == str:
+                            continue
                         self.add_layer()
                         self.layer_params[-1]['x'].value = row[1]
                         self.layer_params[-1]['y'].value = row[2]
@@ -1293,19 +1292,26 @@ class ManualSymmetry(ModelWithChildren, ModelWithLayers):
                         self.layer_params[-1]['beta'].value = row[5]
                         self.layer_params[-1]['gamma'].value = row[6]
                 except:  ## Needed for dol files created with PDB units
-                    dol = csv.reader(file, delimiter=' ', quoting=csv.QUOTE_NONNUMERIC)
-                    for row in dol:
-                        self.add_layer()
-                        self.layer_params[-1]['x'].value = row[1]
-                        self.layer_params[-1]['y'].value = row[2]
-                        self.layer_params[-1]['z'].value = row[3]
-                        self.layer_params[-1]['alpha'].value = row[4]
-                        self.layer_params[-1]['beta'].value = row[5]
-                        self.layer_params[-1]['gamma'].value = row[6]
+                    file.close()
+                    with open(filename, encoding='utf-8') as file:
+                        dol = csv.reader(file, delimiter=' ', quoting=csv.QUOTE_NONNUMERIC)
+                        for row in dol:
+                            if type(row[0]) == str:
+                                continue
+                            self.add_layer()
+                            self.layer_params[-1]['x'].value = row[1]
+                            self.layer_params[-1]['y'].value = row[2]
+                            self.layer_params[-1]['z'].value = row[3]
+                            self.layer_params[-1]['alpha'].value = row[4]
+                            self.layer_params[-1]['beta'].value = row[5]
+                            self.layer_params[-1]['gamma'].value = row[6]
         except:
+            file.close()
             with open(filename, encoding='utf-16') as file:
                 dol = csv.reader(file, delimiter='\t', quoting=csv.QUOTE_NONNUMERIC)
                 for row in dol:
+                    if type(row[0]) == str:
+                        continue
                     self.add_layer()
                     self.layer_params[-1]['x'].value = row[1]
                     self.layer_params[-1]['y'].value = row[2]
@@ -1354,6 +1360,47 @@ class ManualSymmetry(ModelWithChildren, ModelWithLayers):
             self.get_model_by_type_recursive(child, type, models_list)
         return
 
+
+def pdb_to_xyz(file):
+    with open(file, 'r') as f:
+        lines = f.readlines()
+
+    atoms = []
+    for line in lines:
+        if line.startswith('ATOM') or line.startswith('HETATM'):
+            data = np.array(line.split()[5:8], dtype=float)
+            atom = line.split()[-1]
+            atoms.append([atom, data])
+
+    num_atoms = len(atoms)
+
+    with open(file[:-3] + 'xyz', 'w') as f:
+        f.write(str(num_atoms) + '\n')
+        f.write('\n')
+        for atom in atoms:
+            f.write(atom[0] + ' ' + ' '.join([str(x) for x in atom[1]]) + '\n')
+    # atoms = np.array(atoms)
+    return atoms, num_atoms
+
+
+def xyz_to_pdb(file):
+    with open(file, 'r') as f:
+        lines = f.readlines()
+
+    atoms = []
+    for line in lines[2:]:
+        data = line.split()
+        atom = data[0]
+        coords = np.array(data[1:], dtype=float)
+        atoms.append([atom, coords])
+
+    num_atoms = len(atoms)
+
+    with open(file[:-3] + 'pdb', 'w') as f:
+        for i, atom in enumerate(atoms):
+            f.write(f'ATOM  {i+1:5d} {atom[0]:<3s}   ***    1    {atom[1][0]:8.3f}{atom[1][1]:8.3f}{atom[1][2]:8.3f}  1.00  0.00          {atom[0]:>2s}\n')
+
+    return atoms, num_atoms
 
 for model in hardcode_models:
     ModelFactory.add_model(model)

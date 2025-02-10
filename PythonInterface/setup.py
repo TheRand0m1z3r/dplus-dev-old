@@ -53,7 +53,7 @@ extra_link_args = []
 if sys.platform == 'win32':
     extra_compile_args = ['/Ox'] if not DEBUG else []
     LIBRARIES_DIR = os.path.join(ROOT_DIR, "x64", "ReleaseWithDebugInfo" if DEBUG else "Release")
-    REQUIRED_DLLS = ['cudart64_110', 'curand64_10', 'lua51-backend', 'PDBReaderLib', 'xplusbackend']
+    REQUIRED_DLLS = ['cudart64_12', 'curand64_10', 'lua51-backend', 'PDBReaderLib', 'xplusbackend']
     LIBRARIES = ['xplusbackend']
     # extra_link_args = ['/debug']
 elif sys.platform == 'linux':
@@ -128,8 +128,8 @@ setup(
     name='dplus-api',
     version=VERSION_STR if VERSION_STR else '4.7.1',
     packages=['dplus'],
-    package_data= { 'dplus': ['*.dll'] if sys.platform == 'win32' else ['lib*.so*'] },
-	install_requires=['numpy>=1.23,<=1.24', 'psutil>=5.6.3', 'requests>=2.10.0', 'dplus-ceres>=0.4.0'],
+    package_data={'dplus': ['*.dll', 'helper_files/*'] if sys.platform == 'win32' else ['lib*.so*', 'helper_files/*'] },
+	install_requires=['numpy<2', 'psutil>=5.6.3', 'requests>=2.10.0', 'dplus-ceres>=0.6.0'],
     # include_package_data=True, # If True - ignores the package_data property.
     license=LICENSE,  # example license
     description='Call the DPlus Calculation Backend',
@@ -143,10 +143,10 @@ setup(
         'License :: Other/Proprietary License',
         'Operating System :: OS Independent',
         'Programming Language :: Python',
-        'Programming Language :: Python :: 3.8',
         'Programming Language :: Python :: 3.9',
         'Programming Language :: Python :: 3.10',
         'Programming Language :: Python :: 3.11',
+        'Programming Language :: Python :: 3.12',
         'Topic :: Scientific/Engineering :: Chemistry',
     ],
     cmdclass={

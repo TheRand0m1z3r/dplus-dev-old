@@ -376,6 +376,8 @@ parameters `alpha`, `beta`, `gamma` need to be given in radians.
 All models have `location_params` (Location Parameters) and  `extra_params` (Extra Parameters). 
 Some models (that support layers) also contain `layer_params`.
 These can be accessed from `model.location_params`, `model.extra_params`, and `model.layer_params`, respectively.
+Most models which have layers are initialized with two layers (indices 0, 1) where the first one (0) is the solvent layer, and the second one (1) is the first model layer.
+It is possible to add more layers to the model through `model.add_layer()`.
 On top of these, both PDB and EPDB can receive an anomalous file as a string, this can be done through `E/PDB.anomfile`, or be centered to their center of mass, done with the boolean `E\PDB.centered`.
 
 They contain special custom python containers, based on standard python containers, but with validation
@@ -686,6 +688,18 @@ generator.
 It is important to note that the integration is done around the z-axis, and thus the model must be built accordingly.
 An example of the usage:
 ```python
+my_sphere = Sphere()
+
+my_input = CalculationInput(is2D=True)  # To get results in range [-qmax, qmax]
+my_input.Domain.populations[0].add_model(my_sphere)
+my_input.use_GPU = False  # This function has not beem implemented on GPU
+
+runner = EmbeddedLocalRunner()
+
+out = runner.generate2D(my_input)
+```
+Another, slower, way which does not implement the hybrid algorithm is also available:
+```python
 my_amp = Amplitude.load(r'Path\To\ampj_file')
 ## can also be initialized as such (after generating 1D graph)
 my_amp = runner.get_amp(model.model_ptr)
@@ -858,7 +872,7 @@ class UniformSphere:
         def closeToZero(x):
             return (math.fabs(x) < 100.0 * 2.2204460492503131E-16)
 
-        q = math.sqrt(math.pow(vq,2) + math.pow(vtheta,2) + math.pow(vphi,2))
+        q = math.abs(vq)
         if closeToZero(q):
             electrons = 0.0
             for i in range( 1, nLayers):

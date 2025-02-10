@@ -39,7 +39,7 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
-    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 11.7.props" />
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 12.4.props" />
   </ImportGroup>
   <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
@@ -108,7 +108,7 @@
       <LinkStatus>true</LinkStatus>
     </Link>
     <CudaCompile>
-      <CodeGeneration>compute_35,sm_35;compute_50,sm_50;compute_52,sm_52;compute_53,sm_53</CodeGeneration>
+      <CodeGeneration>compute_52,sm_52;compute_53,sm_53</CodeGeneration>
       <Defines>WIN32</Defines>
       <TargetMachinePlatform>64</TargetMachinePlatform>
       <Runtime>MDd</Runtime>
@@ -148,7 +148,7 @@ copy "$(CudaToolkitBinDir)\curand64_*.dll" "$(TargetDir)"</Command>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <CudaCompile>
-      <CodeGeneration>compute_35,sm_35;compute_50,sm_50;compute_52,sm_52;compute_53,sm_53</CodeGeneration>
+      <CodeGeneration>compute_52,sm_52;compute_53,sm_53</CodeGeneration>
       <Defines>WIN32</Defines>
       <TargetMachinePlatform>64</TargetMachinePlatform>
       <FastMath>false</FastMath>
@@ -187,7 +187,7 @@ copy "$(CudaToolkitBinDir)\curand64_*.dll" "$(TargetDir)"</Command>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <CudaCompile>
-      <CodeGeneration>compute_35,sm_35;compute_50,sm_50;compute_52,sm_52;compute_53,sm_53</CodeGeneration>
+      <CodeGeneration>compute_52,sm_52;compute_53,sm_53</CodeGeneration>
       <Defines>WIN32</Defines>
       <TargetMachinePlatform>64</TargetMachinePlatform>
       <FastMath>false</FastMath>
@@ -380,7 +380,7 @@ copy "$(CudaToolkitBinDir)\curand64_*.dll" "$(TargetDir)"</Command>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Common\lua-5.1.4\src\lua51-backend.vcxproj">
-      <Project>{a0ace53d-3215-4907-926e-98a7a80ca63c}</Project>
+      <Project>{A0ACE53D-3215-4907-926E-98A7A80CA63C}</Project>
     </ProjectReference>
     <ProjectReference Include="..\..\Common\ZipLib\Source\extlibs\zlib\zlib.vcxproj">
       <Project>{baeb16b3-db4c-432f-9e6a-2acadea0691d}</Project>
@@ -394,9 +394,12 @@ copy "$(CudaToolkitBinDir)\curand64_*.dll" "$(TargetDir)"</Command>
     <ProjectReference Include="..\..\PDBManipulator\PDBManipulator.vcxproj">
       <Project>{e410b34b-b5e5-4c0d-86e9-08367eed64a0}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\..\PDBReaderLib\PDBReaderLib.vcxproj">
+      <Project>{68DC42F9-1D43-4198-BC14-67F422DFD62B}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
-    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 11.7.targets" />
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 12.4.targets" />
   </ImportGroup>
 </Project>
