@@ -8,8 +8,8 @@ remove-item -recurse -force -erroraction silentlycontinue .\build
 
 Write-Host -ForegroundColor Cyan "Building debug version"
 $env:DPLUS_API_DEBUG="5.2d.0"
-#python setup.py prepare
-#python setup.py build
+python setup.py prepare
+python setup.py build
 #python setup.py bdist_wheel
 python -m build --wheel
 
@@ -17,8 +17,8 @@ python -m build --wheel
 Write-Host -ForegroundColor Cyan "Building release version"
 remove-item -recurse -force .\build
 $env:DPLUS_API_DEBUG="5.2r.0"
-#python setup.py prepare
-#python setup.py build
+python setup.py prepare
+python setup.py build
 #python setup.py bdist_wheel
 python -m build --wheel
 

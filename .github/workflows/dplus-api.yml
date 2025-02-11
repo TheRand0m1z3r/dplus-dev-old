@@ -78,8 +78,9 @@ jobs:
           DPLUS_API_DEBUG: NO
           GITHUB_VERSION: ${{ github.ref }}
         run: |
+          python setup.py prepare
+          python setup.py build
           python -m build --wheel
-         # python setup.py prepare
         # pip wheel .
       - name: Upload to Release
         id: upload-release-asset
