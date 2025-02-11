@@ -2,8 +2,8 @@ import os
 import numpy
 import shutil
 import sys
-from setuptools import setup
-from distutils.extension import Extension
+from setuptools import setup, Extension, find_packages
+# from distutils.extension import Extension
 import setuptools
 
 with open(os.path.join(os.path.dirname(__file__), 'README.md')) as readme:
@@ -35,7 +35,7 @@ else:
         debug_env = os.environ.get('DPLUS_API_DEBUG', "")
         DEBUG = debug_env.upper() =="DEBUG"
         VERSION_STR = debug_env.lower() #modify wheel name for dplus resources
-        print('dplus-api Debug mode: ', DEBUG)
+        print('dplus-api Debug mode: ', DEBUG, "\nVersion_str = ", VERSION_STR)
     else:
         DEBUG = False
         VERSION_STR = ""
@@ -44,9 +44,9 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # This i
 API_DIR = os.path.dirname(__file__)
 INCLUDE_DIRS = [ROOT_DIR, os.path.join(ROOT_DIR, 'Common')]
 LIBRARY_DIRS = [os.path.join(ROOT_DIR, "x64", "ReleaseWithDebugInfo" if DEBUG else "Release")]
-REQUIRED_DLLS = ['cudart64_110', 'curand64_10', 'lua51-backend', 'PDBReaderLib', 'xplusbackend', 
-    # 'vcruntime140', 'msvcp140', 'vcomp140', 'vcruntime140_1'
-    ]
+REQUIRED_DLLS = ['cudart64_12', 'curand64_10', 'lua51-backend', 'PDBReaderLib', 'xplusbackend']
+    #, 'vcruntime140', 'msvcp140', 'vcomp140', 'vcruntime140_1'
+    # ]
 
 extra_compile_args = []
 extra_link_args = []
@@ -86,14 +86,12 @@ class PrepareCommand(setuptools.Command):
         elif sys.platform in ['darwin', 'linux']:
             self.move_sos()
 
-
     def convert_to_c(self, pyx):
         #creates fast.h and fast.c in cpp_wrapper folder
         print('Converting dplus pyx files to C++ sources...')
         print(pyx)
         self.cython(pyx)
         print('Converting {} pyx files to C++ sources...'.format(pyx.split("/")[-1]))
-
 
     def cython(self, pyx):
         from Cython.Compiler.CmdLine import parse_command_line
@@ -123,44 +121,97 @@ class PrepareCommand(setuptools.Command):
                 shutil.copy(full_filename, 'dplus')
 
 
+package_data = {
+    "dplus": ["*.dll", "helper_files/*"] if sys.platform == "win32" else ["lib*.so*", "helper_files/*"]
+}
+
+extra_compile_args = ["/Ox"] if sys.platform == "win32" and not DEBUG else ["-fPIC", "-std=c++14"]
+
+extensions = [
+    Extension(
+        "dplus.wrappers",
+        sources=["dplus/wrappers/wrappers.cpp"],
+        language="c++",
+        include_dirs=["..", "../Common", numpy.get_include()],
+        library_dirs=["../x64/ReleaseWithDebugInfo" if DEBUG else "../x64/Release"],
+        libraries=["xplusbackend"],
+        extra_compile_args=extra_compile_args,
+        extra_link_args=[]
+    )
+]
 
 setup(
-    name='dplus-api',
-    version=VERSION_STR if VERSION_STR else '4.7.1',
-    packages=['dplus'],
-    package_data={'dplus': ['*.dll', 'helper_files/*'] if sys.platform == 'win32' else ['lib*.so*', 'helper_files/*'] },
-	install_requires=['numpy<2', 'psutil>=5.6.3', 'requests>=2.10.0', 'dplus-ceres>=0.6.0'],
-    # include_package_data=True, # If True - ignores the package_data property.
-    license=LICENSE,  # example license
-    description='Call the DPlus Calculation Backend',
-    url='https://scholars.huji.ac.il/uriraviv',
-    author='Devora Witty',
-    author_email='devorawitty@chelem.co.il',
+    name="dplus-api",
+    version="4.7.1",
+    description="Call the DPlus Calculation Backend",
+    long_description=open("README.md").read(),
+    license="Proprietary",
+    author="Devora Witty",
+    author_email="devorawitty@chelem.co.il",
     classifiers=[
-        'Development Status :: 4 - Beta',
-        'Environment :: Console',
-        'Intended Audience :: Science/Research',
-        'License :: Other/Proprietary License',
-        'Operating System :: OS Independent',
-        'Programming Language :: Python',
-        'Programming Language :: Python :: 3.9',
-        'Programming Language :: Python :: 3.10',
-        'Programming Language :: Python :: 3.11',
-        'Programming Language :: Python :: 3.12',
-        'Topic :: Scientific/Engineering :: Chemistry',
+        "Development Status :: 4 - Beta",
+        "Environment :: Console",
+        "Intended Audience :: Science/Research",
+        "License :: Other/Proprietary License",
+        "Operating System :: OS Independent",
+        "Programming Language :: Python",
+        "Programming Language :: Python :: 3.9",
+        "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Topic :: Scientific/Engineering :: Chemistry"
     ],
+    install_requires=[
+        "numpy<2",
+        "psutil>=5.6.3",
+        "requests>=2.10.0",
+        "dplus-ceres>=0.6.0"
+    ],
+    packages=find_packages(include=["dplus", "dplus.*"]),
+    package_data=package_data,
+    ext_modules=extensions,
     cmdclass={
         'prepare': PrepareCommand,
-    },
-    ext_modules=[
-        Extension(
-            "dplus.wrappers",
-            ["dplus/wrappers/wrappers.cpp"],
-            language='c++',
-            include_dirs=INCLUDE_DIRS + [numpy.get_include()],
-            library_dirs=[LIBRARIES_DIR],
-            libraries=LIBRARIES,
-            extra_compile_args=extra_compile_args,
-            extra_link_args=extra_link_args),
-    ]
+    }
 )
+
+# setup(
+#     name='dplus-api',
+#     version=VERSION_STR if VERSION_STR else '4.7.1',
+#     packages=['dplus'],
+#     package_data={'dplus': ['*.dll', 'helper_files/*'] if sys.platform == 'win32' else ['lib*.so*', 'helper_files/*'] },
+# 	install_requires=['numpy<2', 'psutil>=5.6.3', 'requests>=2.10.0', 'dplus-ceres>=0.6.0'],
+#     # include_package_data=True, # If True - ignores the package_data property.
+#     license=LICENSE,  # example license
+#     description='Call the DPlus Calculation Backend',
+#     url='https://scholars.huji.ac.il/uriraviv',
+#     author='Devora Witty',
+#     author_email='devorawitty@chelem.co.il',
+#     classifiers=[
+#         'Development Status :: 4 - Beta',
+#         'Environment :: Console',
+#         'Intended Audience :: Science/Research',
+#         'License :: Other/Proprietary License',
+#         'Operating System :: OS Independent',
+#         'Programming Language :: Python',
+#         'Programming Language :: Python :: 3.9',
+#         'Programming Language :: Python :: 3.10',
+#         'Programming Language :: Python :: 3.11',
+#         'Programming Language :: Python :: 3.12',
+#         'Topic :: Scientific/Engineering :: Chemistry',
+#     ],
+#     cmdclass={
+#         'prepare': PrepareCommand,
+#     },
+#     ext_modules=[
+#         Extension(
+#             "dplus.wrappers",
+#             ["dplus/wrappers/wrappers.cpp"],
+#             language='c++',
+#             include_dirs=INCLUDE_DIRS + [numpy.get_include()],
+#             library_dirs=[LIBRARIES_DIR],
+#             libraries=LIBRARIES,
+#             extra_compile_args=extra_compile_args,
+#             extra_link_args=extra_link_args),
+#     ]
+# )

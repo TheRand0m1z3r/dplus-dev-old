@@ -38,7 +38,7 @@ jobs:
     runs-on: windows-latest  # Required for Visual Studio 2019
     strategy:
       matrix:
-        python-version: [ '3.9', '3.10', '3.11'] #, '3.12' ]
+        python-version: [ '3.9', '3.10', '3.11', '3.12' ]
     name: Create the Windows Wheel for Python ${{ matrix.python-version }}
     steps:
       - name: Checkout
@@ -69,9 +69,7 @@ jobs:
       - name: Set Python environment
         working-directory: PythonInterface
         run: |
-          python -m pip install --upgrade pip<24
           pip install -r requirements.txt
-          pip install setuptools<66
           pip install wheel
       - name: Create the wheel
         working-directory: PythonInterface
@@ -79,8 +77,9 @@ jobs:
           DPLUS_API_DEBUG: NO
           GITHUB_VERSION: ${{ github.ref }}
         run: |
-          python setup.py prepare
-          pip wheel .
+          python -m build --wheel
+         # python setup.py prepare
+        # pip wheel .
       - name: Upload to Release
         id: upload-release-asset
         uses: svenstaro/upload-release-action@v2

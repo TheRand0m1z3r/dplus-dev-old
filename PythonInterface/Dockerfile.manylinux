@@ -81,14 +81,19 @@ COPY ./Conversions /src/Conversions
 COPY ./PythonInterface /src/PythonInterface
 
 # Prepare for building the wheel - precompile pyx files and move header files around
-RUN /opt/python/cp39-cp39/bin/python setup.py prepare
+#RUN /opt/python/cp39-cp39/bin/python setup.py prepare
 
 # Now we can build all the wheels
 # RUN /opt/python/cp38-cp38/bin/pip wheel .
-RUN /opt/python/cp39-cp39/bin/pip wheel .
-RUN /opt/python/cp310-cp310/bin/pip wheel .
-RUN /opt/python/cp311-cp311/bin/pip wheel .
-RUN /opt/python/cp312-cp312/bin/pip wheel .
+#RUN /opt/python/cp39-cp39/bin/pip wheel .
+#RUN /opt/python/cp310-cp310/bin/pip wheel .
+#RUN /opt/python/cp311-cp311/bin/pip wheel .
+#RUN /opt/python/cp312-cp312/bin/pip wheel .
+
+RUN /opt/python/cp39-cp39/bin/python -m build --wheel
+RUN /opt/python/cp310-cp310/bin/python -m build --wheel
+RUN /opt/python/cp311-cp312/bin/python -m build --wheel
+RUN /opt/python/cp312-cp312/bin/python -m build --wheel
 
 RUN mkdir /wheels
 ENV LD_LIBRARY_PATH=/src/PythonInterface/dplus
