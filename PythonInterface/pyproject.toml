@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dplus-api"
-version = "4.7.1"
+version = "0.0.0"
 description = "Call the DPlus Calculation Backend"
 readme = "README.md"
 license = { file = "LICENSE.txt" }
@@ -12,7 +12,7 @@ authors = [
     { name = "Devora Witty", email = "devorawitty@chelem.co.il" }
 ]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5",
     "Environment :: Console",
     "Intended Audience :: Science/Research",
     "License :: Other/Proprietary License",

@@ -142,14 +142,14 @@ extensions = [
 
 setup(
     name="dplus-api",
-    version="4.7.1",
+    version=VERSION_STR,
     description="Call the DPlus Calculation Backend",
     long_description=open("README.md").read(),
     license="Proprietary",
     author="Devora Witty",
     author_email="devorawitty@chelem.co.il",
     classifiers=[
-        "Development Status :: 4 - Beta",
+        "Development Status :: 5",
         "Environment :: Console",
         "Intended Audience :: Science/Research",
         "License :: Other/Proprietary License",
