@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dplus-api"
-version = "0.0.0"
+version = ["version"]
 description = "Call the DPlus Calculation Backend"
 readme = "README.md"
 license = { file = "LICENSE.txt" }

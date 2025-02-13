@@ -15,7 +15,7 @@ FROM nvidia/cuda:12.4.0-devel-ubuntu20.04 AS cplusplus
 RUN apt update
 
 # CMake (https://askubuntu.com/a/595441/259462)
-RUN apt install wget
+RUN apt install -y wget
 RUN wget https://github.com/Kitware/CMake/releases/download/v3.22.2/cmake-3.22.2-linux-x86_64.sh
 RUN sh cmake-3.22.2-linux-x86_64.sh --skip-license
 RUN ln -s /opt/cmake/bin/cmake /usr/local/bin/cmake
@@ -81,7 +81,9 @@ COPY ./Conversions /src/Conversions
 COPY ./PythonInterface /src/PythonInterface
 
 # Prepare for building the wheel - precompile pyx files and move header files around
-#RUN /opt/python/cp39-cp39/bin/python setup.py prepare
+RUN /opt/python/cp39-cp39/bin/python setup.py prepare
+RUN /opt/python/cp39-cp39/bin/python setup.py build
+
 
 # Now we can build all the wheels
 # RUN /opt/python/cp38-cp38/bin/pip wheel .
