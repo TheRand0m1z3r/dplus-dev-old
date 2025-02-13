@@ -16,8 +16,9 @@ RUN apt update
 
 # CMake (https://askubuntu.com/a/595441/259462)
 RUN apt install -y wget
+RUN mkdir /opt/cmake
 RUN wget https://github.com/Kitware/CMake/releases/download/v3.22.2/cmake-3.22.2-linux-x86_64.sh
-RUN sh cmake-3.22.2-linux-x86_64.sh --skip-license
+RUN sh /cmake-3.22.2-linux-x86_64.sh --skip-license --prefix=/opt/cmake
 RUN ln -s /opt/cmake/bin/cmake /usr/local/bin/cmake
 
 # Other packages
