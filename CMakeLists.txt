@@ -4,7 +4,7 @@ project (dplus C CXX CUDA)
 #########################
 # Packages
 
-find_package(CUDA 11 REQUIRED)
+find_package(CUDA 12 REQUIRED) #find_package(CUDA 11 REQUIRED)
 set (CUDA_NVCC_FLAGS -std=c++14 -lcurand -lcublas -lcudart --generate-code --generate-code arch=compute_52,code=sm_52)
 set (CUDA_RUNTIME_LIBRARY Static)
 

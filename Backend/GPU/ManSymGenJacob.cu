@@ -245,7 +245,7 @@ int GPUCalcManSymJacobSphrTempl(long long voxels, int thDivs, int phDivs, int nu
 		return -3000 - err;
 	}
 
-	cudaThreadSynchronize();
+	cudaDeviceSynchronize();
 	err = cudaPeekAtLastError();
 	if ( cudaSuccess != err )
 		printf("Error in kernel: %d\n", err);

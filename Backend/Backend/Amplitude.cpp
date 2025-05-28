@@ -3578,12 +3578,12 @@ void Amplitude::getNewThetaPhiAndPhases(const std::vector<FACC>& relevantQs, FAC
 		).exp();
 }
 
-#include <windows.h> // DEBUG LINUX - For OutputDebugString          
+//#include <windows.h> // DEBUG LINUX - For OutputDebugString          
 ArrayXcX Amplitude::getAmplitudesAtPoints(const std::vector<FACC> & relevantQs, FACC theta, FACC phi)
 {
 	// DEBUG LINUX - Print entering the function    
-	OutputDebugString(L"Entering getAmplitudesAtPoints\n");
-	std::cout << L"Entering getAmplitudesAtPoints\n" << std::endl;
+	//OutputDebugString(L"Entering getAmplitudesAtPoints\n");
+	//std::cout << L"Entering getAmplitudesAtPoints\n" << std::endl;
 
 	double newTheta, newPhi;
 	ArrayXcX phases;
@@ -3593,8 +3593,8 @@ ArrayXcX Amplitude::getAmplitudesAtPoints(const std::vector<FACC> & relevantQs, 
 	{
 		std::wstringstream ss;
 		ss << L"After getNewThetaPhiAndPhases - newTheta: " << newTheta << L", newPhi: " << newPhi << L"\n";
-		OutputDebugString(ss.str().c_str());
-		std::cout << L"After getNewThetaPhiAndPhases - newTheta: " << newTheta << L", newPhi: " << newPhi << L"\n" << std::endl;
+		//OutputDebugString(ss.str().c_str());
+		//std::cout << L"After getNewThetaPhiAndPhases - newTheta: " << newTheta << L", newPhi: " << newPhi << L"\n" << std::endl;
 	}
 	
 	if (GetUseGridWithChildren())
@@ -3609,8 +3609,8 @@ ArrayXcX Amplitude::getAmplitudesAtPoints(const std::vector<FACC> & relevantQs, 
 	}
 
 	// DEBUG LINUX - Print after the if scope  $#
-	OutputDebugString(L"After if scope in getAmplitudesAtPoints\n");
-	std::cout << L"After if scope in getAmplitudesAtPoints\n" << std::endl;
+	//OutputDebugString(L"After if scope in getAmplitudesAtPoints\n");
+	//std::cout << L"After if scope in getAmplitudesAtPoints\n" << std::endl;
 
 
 	return scale * getAmplitudesAtPointsWithoutGrid(newTheta, newPhi, relevantQs, phases);
